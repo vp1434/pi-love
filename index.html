@@ -18,25 +18,23 @@
     --mint: #4ecdc4;
     --glow: rgba(232,99,122,0.4);
   }
-
   * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html, body {
-    width: 100%; height: 100%;
-    overflow: hidden;
+  html { height: 100%; }
+  body {
+    height: 100%;
     background: var(--ink);
     font-family: 'Cormorant Garamond', serif;
     cursor: none;
+    overflow: hidden;
   }
 
-  /* CUSTOM CURSOR */
   #cursor {
     position: fixed; width: 16px; height: 16px;
     border-radius: 50%; background: var(--rose);
     pointer-events: none; z-index: 9999;
     transform: translate(-50%, -50%);
-    transition: transform 0.1s, background 0.3s;
     mix-blend-mode: screen;
+    transition: transform 0.1s;
   }
   #cursor-trail {
     position: fixed; width: 6px; height: 6px;
@@ -45,36 +43,38 @@
     transform: translate(-50%, -50%);
     opacity: 0.6;
   }
-
-  /* CANVAS */
   #bgCanvas {
     position: fixed; top: 0; left: 0;
     width: 100%; height: 100%;
     z-index: 0;
   }
 
-  /* PAGE SYSTEM */
-  .page {
+  /* SCROLL WRAPPER */
+  #scroll-wrapper {
     position: fixed; top: 0; left: 0;
     width: 100%; height: 100%;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    z-index: 10;
-    opacity: 0;
-    transform: translateY(60px);
-    pointer-events: none;
-    transition: opacity 0.8s cubic-bezier(0.4,0,0.2,1),
-                transform 0.8s cubic-bezier(0.4,0,0.2,1);
+    overflow: hidden;
+    z-index: 5;
   }
-  .page.active {
-    opacity: 1; transform: translateY(0);
-    pointer-events: all;
-  }
-  .page.exit {
-    opacity: 0; transform: translateY(-60px);
+  #scroll-inner {
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.9s cubic-bezier(0.77,0,0.175,1);
+    will-change: transform;
   }
 
-  /* PROGRESS DOTS */
+  .page {
+    width: 100vw;
+    height: 100vh;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 40px 20px;
+  }
+
   #dots {
     position: fixed; bottom: 36px; left: 50%;
     transform: translateX(-50%);
@@ -89,7 +89,6 @@
   }
   .dot.active { background: var(--rose); transform: scale(1.4); box-shadow: 0 0 10px var(--glow); }
 
-  /* NAV ARROWS */
   #nav {
     position: fixed; bottom: 28px; right: 40px;
     display: flex; gap: 12px; z-index: 100;
@@ -106,24 +105,7 @@
   }
   .nav-btn:hover { background: var(--rose); border-color: var(--rose); transform: scale(1.1); }
 
-  /* PI WATERMARK */
-  .pi-watermark {
-    position: absolute;
-    font-family: 'Fira Code', monospace;
-    font-size: 11px;
-    color: rgba(255,255,255,0.04);
-    letter-spacing: 2px;
-    line-height: 1.8;
-    pointer-events: none;
-    white-space: pre-wrap;
-    word-break: break-all;
-    padding: 20px;
-  }
-
-  /* ==================== PAGE 1 ==================== */
-  #page1 {
-    text-align: center;
-  }
+  /* PAGE 1 */
   .p1-pi {
     font-family: 'Playfair Display', serif;
     font-size: clamp(120px, 20vw, 220px);
@@ -148,7 +130,6 @@
     color: rgba(255,255,255,0.75);
     margin-top: 8px;
     letter-spacing: 3px;
-    animation: fadeUp 1s ease 0.5s both;
   }
   .p1-tagline {
     font-family: 'Fira Code', monospace;
@@ -157,7 +138,6 @@
     margin-top: 28px;
     letter-spacing: 4px;
     opacity: 0.8;
-    animation: fadeUp 1s ease 0.9s both;
   }
   .p1-hint {
     margin-top: 50px;
@@ -168,14 +148,9 @@
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse { 0%,100%{opacity:0.35} 50%{opacity:0.8} }
-  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
 
-  /* ==================== PAGE 2 ==================== */
-  #page2 { padding: 40px; }
-  .p2-header {
-    text-align: center;
-    margin-bottom: 48px;
-  }
+  /* PAGE 2 */
+  .p2-header { text-align: center; margin-bottom: 48px; }
   .digit-badge {
     display: inline-block;
     font-family: 'Playfair Display', serif;
@@ -184,7 +159,6 @@
     color: var(--rose);
     line-height: 1;
     text-shadow: 0 0 40px var(--glow);
-    position: relative;
   }
   .digit-badge::after {
     content: 'pahla digit';
@@ -200,10 +174,9 @@
   .p2-subtitle {
     font-family: 'Cormorant Garamond', serif;
     font-style: italic;
-    font-size: clamp(20px,3vw,30px);
+    font-size: clamp(18px,3vw,28px);
     color: rgba(255,255,255,0.8);
     margin-top: 16px;
-    letter-spacing: 1px;
   }
   .reasons-grid {
     display: grid;
@@ -220,16 +193,8 @@
     text-align: center;
     backdrop-filter: blur(10px);
     transition: transform 0.4s, border-color 0.4s, box-shadow 0.4s;
-    animation: cardIn 0.6s ease both;
     position: relative;
     overflow: hidden;
-  }
-  .reason-card:nth-child(1){ animation-delay:0.1s }
-  .reason-card:nth-child(2){ animation-delay:0.25s }
-  .reason-card:nth-child(3){ animation-delay:0.4s }
-  @keyframes cardIn {
-    from{opacity:0;transform:translateY(30px) scale(0.95)}
-    to{opacity:1;transform:translateY(0) scale(1)}
   }
   .reason-card::before {
     content: '';
@@ -237,28 +202,13 @@
     background: linear-gradient(90deg, var(--rose), var(--gold));
     opacity: 0; transition: opacity 0.3s;
   }
-  .reason-card:hover {
-    transform: translateY(-8px);
-    border-color: rgba(232,99,122,0.3);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px var(--glow);
-  }
+  .reason-card:hover { transform: translateY(-8px); border-color: rgba(232,99,122,0.3); box-shadow: 0 20px 40px rgba(0,0,0,0.4), 0 0 20px var(--glow); }
   .reason-card:hover::before { opacity: 1; }
   .rc-icon { font-size: 36px; margin-bottom: 14px; display: block; }
-  .rc-title {
-    font-family: 'Playfair Display', serif;
-    font-size: 18px;
-    color: var(--gold-light);
-    margin-bottom: 10px;
-  }
-  .rc-body {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 15px;
-    color: rgba(255,255,255,0.65);
-    line-height: 1.7;
-  }
+  .rc-title { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold-light); margin-bottom: 10px; }
+  .rc-body { font-family: 'Cormorant Garamond', serif; font-size: 15px; color: rgba(255,255,255,0.65); line-height: 1.7; }
 
-  /* ==================== PAGE 3 ==================== */
-  #page3 { padding: 40px; }
+  /* PAGE 3 */
   .pi-digits-line {
     font-family: 'Fira Code', monospace;
     font-size: clamp(13px, 1.8vw, 18px);
@@ -266,680 +216,558 @@
     letter-spacing: 4px;
     text-align: center;
     margin-bottom: 40px;
-    position: relative;
   }
-  .pi-digits-line .highlight-digits {
-    color: var(--rose);
-    text-shadow: 0 0 12px var(--glow);
-    font-weight: 500;
-  }
-  .memory-container {
-    max-width: 800px;
-    width: 100%;
-    position: relative;
-  }
-  .memory-timeline {
-    position: relative;
-    padding-left: 40px;
-  }
+  .pi-digits-line .highlight-digits { color: var(--rose); text-shadow: 0 0 12px var(--glow); font-weight: 500; }
+  .memory-container { max-width: 800px; width: 100%; }
+  .memory-timeline { position: relative; padding-left: 40px; }
   .memory-timeline::before {
     content: '';
     position: absolute; left: 8px; top: 0; bottom: 0;
     width: 2px;
     background: linear-gradient(to bottom, var(--rose), var(--violet), var(--mint));
   }
-  .memory-item {
-    position: relative;
-    margin-bottom: 28px;
-    animation: slideIn 0.6s ease both;
-  }
-  .memory-item:nth-child(1){animation-delay:0.1s}
-  .memory-item:nth-child(2){animation-delay:0.25s}
-  .memory-item:nth-child(3){animation-delay:0.4s}
-  .memory-item:nth-child(4){animation-delay:0.55s}
-  @keyframes slideIn {
-    from{opacity:0;transform:translateX(-20px)}
-    to{opacity:1;transform:translateX(0)}
-  }
-  .memory-dot {
-    position: absolute; left: -36px; top: 6px;
-    width: 12px; height: 12px; border-radius: 50%;
-    background: var(--rose);
-    box-shadow: 0 0 10px var(--glow);
-  }
-  .memory-digit {
-    font-family: 'Fira Code', monospace;
-    font-size: 10px;
-    color: var(--gold);
-    letter-spacing: 3px;
-    margin-bottom: 6px;
-  }
-  .memory-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(18px,2.5vw,24px);
-    color: white;
-    margin-bottom: 6px;
-  }
-  .memory-text {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(14px,1.8vw,18px);
-    color: rgba(255,255,255,0.65);
-    line-height: 1.7;
-    font-style: italic;
-  }
-  .p3-header {
-    text-align: center;
-    margin-bottom: 36px;
-  }
-  .p3-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(28px,4vw,48px);
-    color: white;
-    font-style: italic;
-  }
+  .memory-item { position: relative; margin-bottom: 28px; }
+  .memory-dot { position: absolute; left: -36px; top: 6px; width: 12px; height: 12px; border-radius: 50%; background: var(--rose); box-shadow: 0 0 10px var(--glow); }
+  .memory-digit { font-family: 'Fira Code', monospace; font-size: 10px; color: var(--gold); letter-spacing: 3px; margin-bottom: 6px; }
+  .memory-title { font-family: 'Playfair Display', serif; font-size: clamp(18px,2.5vw,24px); color: white; margin-bottom: 6px; }
+  .memory-text { font-family: 'Cormorant Garamond', serif; font-size: clamp(14px,1.8vw,18px); color: rgba(255,255,255,0.65); line-height: 1.7; font-style: italic; }
+  .p3-header { text-align: center; margin-bottom: 36px; }
+  .p3-title { font-family: 'Playfair Display', serif; font-size: clamp(28px,4vw,48px); color: white; font-style: italic; }
   .p3-title span { color: var(--rose); }
 
-  /* ==================== PAGE 4 ==================== */
-  #page4 { padding: 40px; }
-  .p4-content {
-    max-width: 860px;
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 30px;
-    align-items: start;
-  }
-  .p4-left { }
-  .p4-heading {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(32px,5vw,58px);
-    color: white;
-    line-height: 1.1;
-    margin-bottom: 20px;
-  }
+  /* PAGE 4 */
+  .p4-content { max-width: 860px; width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+  .p4-heading { font-family: 'Playfair Display', serif; font-size: clamp(32px,5vw,58px); color: white; line-height: 1.1; margin-bottom: 20px; }
   .p4-heading .accent { color: var(--rose); font-style: italic; }
-  .p4-para {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(16px,2vw,22px);
-    color: rgba(255,255,255,0.7);
-    line-height: 1.8;
-    margin-bottom: 16px;
-  }
-  .p4-code-block {
-    background: rgba(0,0,0,0.4);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 12px;
-    padding: 24px;
-    font-family: 'Fira Code', monospace;
-    font-size: clamp(11px,1.4vw,14px);
-    line-height: 1.9;
-    color: rgba(255,255,255,0.85);
-    border-left: 3px solid var(--rose);
-    animation: fadeUp 0.8s ease 0.3s both;
-    backdrop-filter: blur(10px);
-  }
+  .p4-para { font-family: 'Cormorant Garamond', serif; font-size: clamp(15px,1.9vw,21px); color: rgba(255,255,255,0.7); line-height: 1.8; margin-bottom: 14px; }
+  .p4-code-block { background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 24px; font-family: 'Fira Code', monospace; font-size: clamp(11px,1.4vw,13px); line-height: 1.9; color: rgba(255,255,255,0.85); border-left: 3px solid var(--rose); backdrop-filter: blur(10px); }
   .code-comment { color: rgba(255,255,255,0.3); }
   .code-keyword { color: var(--violet-light); }
   .code-string { color: var(--gold-light); }
   .code-var { color: var(--mint); }
   .code-val { color: var(--rose); }
-  .p4-infinite-row {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    margin-top: 24px;
-  }
-  .p4-inf-label {
-    font-family: 'Fira Code', monospace;
-    font-size: 12px;
-    color: var(--gold);
-    letter-spacing: 3px;
-  }
-  .p4-bar {
-    flex: 1;
-    height: 3px;
-    background: linear-gradient(90deg, var(--rose), var(--violet-light), var(--mint), var(--gold));
-    border-radius: 2px;
-    background-size: 200% 100%;
-    animation: moveGrad 3s linear infinite;
-  }
+  .p4-infinite-row { display: flex; align-items: center; gap: 16px; margin-top: 24px; }
+  .p4-inf-label { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--gold); letter-spacing: 3px; }
+  .p4-bar { flex: 1; height: 3px; background: linear-gradient(90deg, var(--rose), var(--violet-light), var(--mint), var(--gold)); border-radius: 2px; background-size: 200% 100%; animation: moveGrad 3s linear infinite; }
   @keyframes moveGrad { 0%{background-position:0% 50%} 100%{background-position:200% 50%} }
 
-  /* ==================== PAGE 5 ==================== */
-  #page5 { text-align: center; }
-  .p5-ring {
-    width: clamp(140px, 20vw, 180px);
-    height: clamp(140px, 20vw, 180px);
-    border-radius: 50%;
-    border: 4px solid transparent;
-    background: linear-gradient(var(--ink), var(--ink)) padding-box,
-                linear-gradient(135deg, var(--rose), var(--gold), var(--violet-light)) border-box;
-    display: flex; align-items: center; justify-content: center;
-    margin: 0 auto 32px;
-    animation: ringPulse 3s ease-in-out infinite;
-    position: relative;
-  }
-  .p5-ring::after {
-    content: '';
-    position: absolute; inset: -16px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(232,99,122,0.15) 0%, transparent 70%);
-    animation: ringPulse 3s ease-in-out infinite reverse;
-  }
-  @keyframes ringPulse {
-    0%,100%{transform:scale(1);box-shadow:0 0 30px rgba(232,99,122,0.3)}
-    50%{transform:scale(1.05);box-shadow:0 0 60px rgba(232,99,122,0.5)}
-  }
-  .p5-pi-inner {
-    font-family: 'Playfair Display', serif;
-    font-size: 70px;
-    font-weight: 700;
-    background: linear-gradient(135deg, var(--rose), var(--gold));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .p5-title {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(32px,5vw,60px);
-    color: white;
-    font-style: italic;
-    line-height: 1.2;
-    margin-bottom: 10px;
-  }
-  .p5-name {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(36px,6vw,72px);
-    font-weight: 700;
-    background: linear-gradient(135deg, var(--rose), var(--gold-light));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    display: block;
-    text-shadow: none;
-    filter: drop-shadow(0 0 20px rgba(232,99,122,0.4));
-    margin-bottom: 24px;
-  }
-  .p5-para {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: clamp(16px,2.2vw,24px);
-    color: rgba(255,255,255,0.75);
-    line-height: 1.8;
-    max-width: 560px;
-    margin: 0 auto 36px;
-  }
-  .p5-cta {
-    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
-  }
-  .btn-yes {
-    padding: 16px 44px;
-    font-family: 'Playfair Display', serif;
-    font-size: 20px;
-    font-style: italic;
-    background: linear-gradient(135deg, var(--rose-dark), var(--rose));
-    color: white;
-    border: none; border-radius: 50px;
-    cursor: pointer;
-    box-shadow: 0 8px 30px rgba(232,99,122,0.4);
-    transition: all 0.3s;
-    letter-spacing: 1px;
-  }
-  .btn-yes:hover {
-    transform: translateY(-4px) scale(1.05);
-    box-shadow: 0 16px 40px rgba(232,99,122,0.6);
-  }
-  .btn-maybe {
-    padding: 16px 32px;
-    font-family: 'Fira Code', monospace;
-    font-size: 13px;
-    background: transparent;
-    color: rgba(255,255,255,0.4);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 50px;
-    cursor: pointer;
-    transition: all 0.3s;
-    letter-spacing: 2px;
-  }
-  .btn-maybe:hover {
-    color: rgba(255,255,255,0.7);
-    border-color: rgba(255,255,255,0.3);
-    transform: translateY(-2px);
-  }
+  /* PAGE 5 - PI HEART */
+  .p5-ring { width: clamp(140px,20vw,180px); height: clamp(140px,20vw,180px); border-radius: 50%; border: 4px solid transparent; background: linear-gradient(var(--ink), var(--ink)) padding-box, linear-gradient(135deg, var(--rose), var(--gold), var(--violet-light)) border-box; display: flex; align-items: center; justify-content: center; margin: 0 auto 32px; animation: ringPulse 3s ease-in-out infinite; }
+  @keyframes ringPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+  .p5-pi-inner { font-family: 'Playfair Display', serif; font-size: 70px; font-weight: 700; background: linear-gradient(135deg, var(--rose), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .p5-title { font-family: 'Playfair Display', serif; font-size: clamp(28px,4.5vw,56px); color: white; font-style: italic; line-height: 1.2; margin-bottom: 10px; text-align: center; }
+  .p5-name { font-family: 'Playfair Display', serif; font-size: clamp(32px,5.5vw,68px); font-weight: 700; background: linear-gradient(135deg, var(--rose), var(--gold-light)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; display: block; filter: drop-shadow(0 0 20px rgba(232,99,122,0.4)); margin-bottom: 20px; text-align: center; }
+  .p5-para { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(15px,2vw,22px); color: rgba(255,255,255,0.75); line-height: 1.8; max-width: 540px; margin: 0 auto 30px; text-align: center; }
+  .p5-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  .btn-yes { padding: 16px 44px; font-family: 'Playfair Display', serif; font-size: 20px; font-style: italic; background: linear-gradient(135deg, var(--rose-dark), var(--rose)); color: white; border: none; border-radius: 50px; cursor: pointer; box-shadow: 0 8px 30px rgba(232,99,122,0.4); transition: all 0.3s; }
+  .btn-yes:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 16px 40px rgba(232,99,122,0.6); }
+  .btn-maybe { padding: 16px 32px; font-family: 'Fira Code', monospace; font-size: 13px; background: transparent; color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.12); border-radius: 50px; cursor: pointer; transition: all 0.3s; letter-spacing: 2px; }
+  .btn-maybe:hover { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.3); }
+
+  /* PAGE 6 - PI HEART ANIMATION */
+  #page6 { background: transparent; }
+  #piHeartCanvas { position: relative; z-index: 2; }
+  .p6-title { font-family: 'Playfair Display', serif; font-size: clamp(22px,3.5vw,42px); color: white; font-style: italic; text-align: center; margin-bottom: 8px; }
+  .p6-subtitle { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--gold); letter-spacing: 3px; text-align: center; margin-bottom: 24px; opacity: 0.8; }
 
   /* CONFETTI */
-  .confetti-piece {
-    position: fixed;
-    width: 8px; height: 8px;
-    border-radius: 2px;
-    pointer-events: none;
-    z-index: 9999;
-    animation: confettiFall linear forwards;
-  }
-  @keyframes confettiFall {
-    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
-  }
+  .confetti-piece { position: fixed; width: 8px; height: 8px; border-radius: 2px; pointer-events: none; z-index: 9999; animation: confettiFall linear forwards; }
+  @keyframes confettiFall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(105vh) rotate(720deg);opacity:0} }
 
-  /* YES OVERLAY */
-  #yesOverlay {
-    position: fixed; inset: 0;
-    background: radial-gradient(circle at center, rgba(232,99,122,0.15), var(--ink));
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    z-index: 9000;
-    opacity: 0; pointer-events: none;
-    transition: opacity 1s;
-    text-align: center;
-    padding: 20px;
-  }
+  #yesOverlay { position: fixed; inset: 0; background: radial-gradient(circle at center, rgba(232,99,122,0.15), var(--ink)); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9000; opacity: 0; pointer-events: none; transition: opacity 1s; text-align: center; padding: 20px; }
   #yesOverlay.show { opacity: 1; pointer-events: all; }
-  .yes-pi {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(80px,15vw,140px);
-    font-weight: 700;
-    background: linear-gradient(135deg, var(--rose), var(--gold));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: floatPi 3s ease-in-out infinite;
-  }
-  .yes-msg {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: clamp(22px,4vw,42px);
-    color: white;
-    margin-top: 16px;
-    line-height: 1.5;
-  }
-  .yes-code {
-    font-family: 'Fira Code', monospace;
-    font-size: clamp(11px,1.5vw,15px);
-    color: var(--gold);
-    margin-top: 20px;
-    letter-spacing: 2px;
-    opacity: 0.8;
-  }
+  .yes-pi { font-family: 'Playfair Display', serif; font-size: clamp(80px,15vw,140px); font-weight: 700; background: linear-gradient(135deg, var(--rose), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: floatPi 3s ease-in-out infinite; }
+  .yes-msg { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(22px,4vw,42px); color: white; margin-top: 16px; line-height: 1.5; }
+  .yes-code { font-family: 'Fira Code', monospace; font-size: clamp(11px,1.5vw,15px); color: var(--gold); margin-top: 20px; letter-spacing: 2px; opacity: 0.8; }
 
-  /* HEARTS FLOAT */
-  .heart-float {
-    position: fixed;
-    font-size: 20px;
-    pointer-events: none;
-    z-index: 200;
-    animation: heartRise 4s ease-in forwards;
-    opacity: 0.8;
-  }
-  @keyframes heartRise {
-    0%   { transform: translateY(0) scale(0.5) rotate(-10deg); opacity: 0.8; }
-    100% { transform: translateY(-100vh) scale(1.2) rotate(10deg); opacity: 0; }
-  }
+  .heart-float { position: fixed; font-size: 20px; pointer-events: none; z-index: 200; animation: heartRise 4s ease-in forwards; opacity: 0.8; }
+  @keyframes heartRise { 0%{transform:translateY(0) scale(0.5) rotate(-10deg);opacity:0.8} 100%{transform:translateY(-100vh) scale(1.2) rotate(10deg);opacity:0} }
 
-  /* RESPONSIVE */
   @media (max-width: 700px) {
     .reasons-grid { grid-template-columns: 1fr; max-width: 380px; }
     .p4-content { grid-template-columns: 1fr; }
     .p5-cta { flex-direction: column; align-items: center; }
   }
-  @media (max-width: 500px) {
-    .reasons-grid { grid-template-columns: 1fr; }
-  }
 </style>
 </head>
 <body>
 
-<!-- Custom cursor -->
 <div id="cursor"></div>
 <div id="cursor-trail"></div>
-
-<!-- Background canvas -->
 <canvas id="bgCanvas"></canvas>
 
-<!-- ==================== PAGE 1 ==================== -->
-<div class="page active" id="page1">
-  <div class="pi-watermark" style="top:0;left:0;width:100%;text-align:center;opacity:0.035">
-3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196
-  </div>
-  <span class="p1-pi">π</span>
-  <p class="p1-sub">Ek Programmer Ka Ek Anokha Pyaar</p>
-  <p class="p1-tagline">// infinite · irrational · irreplaceable</p>
-  <p class="p1-hint">↓ &nbsp; click karo aage badhne ke liye &nbsp; ↓</p>
-</div>
+<div id="scroll-wrapper">
+  <div id="scroll-inner">
 
-<!-- ==================== PAGE 2 ==================== -->
-<div class="page" id="page2">
-  <div class="p2-header">
-    <div class="digit-badge">3</div>
-    <p class="p2-subtitle">teen wajahein kyun tum hi ho meri duniya</p>
-  </div>
-  <div class="reasons-grid">
-    <div class="reason-card">
-      <span class="rc-icon">🌸</span>
-      <div class="rc-title">Teri Smile</div>
-      <div class="rc-body">Jab tum muskurati ho, duniya ka har algorithm solve ho jaata hai. Teri smile meri sabse badi motivation hai.</div>
+    <!-- PAGE 1 -->
+    <div class="page" id="page1">
+      <span class="p1-pi">π</span>
+      <p class="p1-sub">Ek Programmer Ka Ek Anokha Pyaar</p>
+      <p class="p1-tagline">// infinite · irrational · irreplaceable</p>
+      <p class="p1-hint">↓ &nbsp; click karo aage badhne ke liye &nbsp; ↓</p>
     </div>
-    <div class="reason-card">
-      <span class="rc-icon">🧠</span>
-      <div class="rc-title">Teri Samajhdari</div>
-      <div class="rc-body">Tum sirf sunti nahi, samajhti ho. Har mushkil mein tum mera sab se bada support system ho.</div>
-    </div>
-    <div class="reason-card">
-      <span class="rc-icon">💫</span>
-      <div class="rc-title">Tera Hona</div>
-      <div class="rc-body">Sirf tera paas hona hi kaafi hai. Teri presence mein har khaali jagah bhar jaati hai dil ki.</div>
-    </div>
-  </div>
-</div>
 
-<!-- ==================== PAGE 3 ==================== -->
-<div class="page" id="page3">
-  <div class="p3-header">
-    <div class="pi-digits-line">
-      π = 3.<span class="highlight-digits">14</span>159265358979…
-    </div>
-    <h2 class="p3-title">Hamare <span>Kuch</span> Moments</h2>
-  </div>
-  <div class="memory-container">
-    <div class="memory-timeline">
-      <div class="memory-item">
-        <div class="memory-dot"></div>
-        <div class="memory-digit">DIGIT .1 → Pehli Mulaqaat</div>
-        <div class="memory-title">Jab Pehli Baar Dekha Tujhe</div>
-        <div class="memory-text">Uss waqt samjha ki kuch cheezein equations se nahi, sirf dil se samjhi jaati hain. Tum ek aisi error thi jo mujhe solve nahi karni thi.</div>
+    <!-- PAGE 2 -->
+    <div class="page" id="page2">
+      <div class="p2-header">
+        <div class="digit-badge">3</div>
+        <p class="p2-subtitle">teen wajahein kyun tum hi ho meri duniya</p>
       </div>
-      <div class="memory-item">
-        <div class="memory-dot" style="background:var(--violet-light)"></div>
-        <div class="memory-digit">DIGIT .4 → Pehli Baat</div>
-        <div class="memory-title">Jab Tumse Baat Ki</div>
-        <div class="memory-text">Ghante kab beet gaye pata hi nahi chala. Teri awaaz mera sabse favorite notification sound ban gayi.</div>
-      </div>
-      <div class="memory-item">
-        <div class="memory-dot" style="background:var(--mint)"></div>
-        <div class="memory-digit">DIGIT .1 → Ehsaas</div>
-        <div class="memory-title">Jab Samjha Ki Pyaar Ho Gaya</div>
-        <div class="memory-text">Teri soch subah uthte hi aati hai. Teri yaad bina compile kiye hi run karti hai mere zehan mein.</div>
-      </div>
-      <div class="memory-item">
-        <div class="memory-dot" style="background:var(--gold)"></div>
-        <div class="memory-digit">DIGIT .4 → Aaj</div>
-        <div class="memory-title">Yeh Lamha</div>
-        <div class="memory-text">Aur ab yahan hoon, ek programmer jo code se zyada tumhara intezaar karta hai. Har din tera hona meri sabse badi khushi hai.</div>
+      <div class="reasons-grid">
+        <div class="reason-card">
+          <span class="rc-icon">🌸</span>
+          <div class="rc-title">Teri Smile</div>
+          <div class="rc-body">Jab tum muskurati ho, duniya ka har algorithm solve ho jaata hai. Teri smile meri sabse badi motivation hai.</div>
+        </div>
+        <div class="reason-card">
+          <span class="rc-icon">🧠</span>
+          <div class="rc-title">Teri Samajhdari</div>
+          <div class="rc-body">Tum sirf sunti nahi, samajhti ho. Har mushkil mein tum mera sab se bada support system ho.</div>
+        </div>
+        <div class="reason-card">
+          <span class="rc-icon">💫</span>
+          <div class="rc-title">Tera Hona</div>
+          <div class="rc-body">Sirf tera paas hona hi kaafi hai. Teri presence mein har khaali jagah bhar jaati hai dil ki.</div>
+        </div>
       </div>
     </div>
-  </div>
-</div>
 
-<!-- ==================== PAGE 4 ==================== -->
-<div class="page" id="page4">
-  <div class="p4-content">
-    <div class="p4-left">
-      <h2 class="p4-heading">
-        Mera Pyaar <br>
-        <span class="accent">π jaisa</span><br>
-        hai tumse
-      </h2>
-      <p class="p4-para">
-        π kabhi khatam nahi hota — <em>mera pyaar bhi nahi hoga.</em><br>
-        π ko exactly measure nahi kar sakte — <em>meri mohabbat bhi words se bahar hai.</em><br>
-        π irrational hai — <em>aur mujhe tumse pyaar karna bhi bilkul isi tarah lagta hai — sahi to hai, explain nahi ho sakta.</em>
-      </p>
-      <div class="p4-infinite-row">
-        <span class="p4-inf-label">∞ INFINITE</span>
-        <div class="p4-bar"></div>
+    <!-- PAGE 3 -->
+    <div class="page" id="page3">
+      <div class="p3-header">
+        <div class="pi-digits-line">π = 3.<span class="highlight-digits">14</span>159265358979…</div>
+        <h2 class="p3-title">Hamare <span>Kuch</span> Moments</h2>
+      </div>
+      <div class="memory-container">
+        <div class="memory-timeline">
+          <div class="memory-item">
+            <div class="memory-dot"></div>
+            <div class="memory-digit">DIGIT .1 → Pehli Mulaqaat</div>
+            <div class="memory-title">Jab Pehli Baar Dekha Tujhe</div>
+            <div class="memory-text">Uss waqt samjha ki kuch cheezein equations se nahi, sirf dil se samjhi jaati hain. Tum ek aisi error thi jo mujhe solve nahi karni thi.</div>
+          </div>
+          <div class="memory-item">
+            <div class="memory-dot" style="background:var(--violet-light)"></div>
+            <div class="memory-digit">DIGIT .4 → Pehli Baat</div>
+            <div class="memory-title">Jab Tumse Baat Ki</div>
+            <div class="memory-text">Ghante kab beet gaye pata hi nahi chala. Teri awaaz mera sabse favorite notification sound ban gayi.</div>
+          </div>
+          <div class="memory-item">
+            <div class="memory-dot" style="background:var(--mint)"></div>
+            <div class="memory-digit">DIGIT .1 → Ehsaas</div>
+            <div class="memory-title">Jab Samjha Ki Pyaar Ho Gaya</div>
+            <div class="memory-text">Teri soch subah uthte hi aati hai. Teri yaad bina compile kiye hi run karti hai mere zehan mein.</div>
+          </div>
+          <div class="memory-item">
+            <div class="memory-dot" style="background:var(--gold)"></div>
+            <div class="memory-digit">DIGIT .4 → Aaj</div>
+            <div class="memory-title">Yeh Lamha</div>
+            <div class="memory-text">Aur ab yahan hoon, ek programmer jo code se zyada tumhara intezaar karta hai. Har din tera hona meri sabse badi khushi hai.</div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="p4-code-block">
-<span class="code-comment">// Mera dil ka source code</span>
-<br><br>
-<span class="code-keyword">const</span> <span class="code-var">mera_pyaar</span> = {
-<br>&nbsp;&nbsp;<span class="code-var">type</span>: <span class="code-string">"irrational"</span>,
-<br>&nbsp;&nbsp;<span class="code-var">value</span>: <span class="code-val">Infinity</span>,
-<br>&nbsp;&nbsp;<span class="code-var">target</span>: <span class="code-string">"sirf tum"</span>,
-<br>&nbsp;&nbsp;<span class="code-var">expires</span>: <span class="code-val">never</span>,
-<br>};
-<br><br>
-<span class="code-keyword">function</span> <span class="code-var">loveYou</span>() {
-<br>&nbsp;&nbsp;<span class="code-keyword">while</span>(<span class="code-val">true</span>) {
-<br>&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-var">mera_dil</span>.<span class="code-var">beat</span>(<span class="code-string">"tumhare liye"</span>);
-<br>&nbsp;&nbsp;}
-<br>}
-<br><br>
+
+    <!-- PAGE 4 -->
+    <div class="page" id="page4">
+      <div class="p4-content">
+        <div>
+          <h2 class="p4-heading">Mera Pyaar <br><span class="accent">π jaisa</span><br>hai tumse</h2>
+          <p class="p4-para">π kabhi khatam nahi hota — <em>mera pyaar bhi nahi hoga.</em><br>π ko exactly measure nahi kar sakte — <em>meri mohabbat bhi words se bahar hai.</em><br>π irrational hai — <em>aur mujhe tumse pyaar karna bhi bilkul isi tarah lagta hai.</em></p>
+          <div class="p4-infinite-row">
+            <span class="p4-inf-label">∞ INFINITE</span>
+            <div class="p4-bar"></div>
+          </div>
+        </div>
+        <div class="p4-code-block">
+<span class="code-comment">// Mera dil ka source code</span><br><br>
+<span class="code-keyword">const</span> <span class="code-var">mera_pyaar</span> = {<br>
+&nbsp;&nbsp;<span class="code-var">type</span>: <span class="code-string">"irrational"</span>,<br>
+&nbsp;&nbsp;<span class="code-var">value</span>: <span class="code-val">Infinity</span>,<br>
+&nbsp;&nbsp;<span class="code-var">target</span>: <span class="code-string">"sirf tum"</span>,<br>
+&nbsp;&nbsp;<span class="code-var">expires</span>: <span class="code-val">never</span>,<br>
+};<br><br>
+<span class="code-keyword">function</span> <span class="code-var">loveYou</span>() {<br>
+&nbsp;&nbsp;<span class="code-keyword">while</span>(<span class="code-val">true</span>) {<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="code-var">mera_dil</span>.<span class="code-var">beat</span>(<span class="code-string">"tumhare liye"</span>);<br>
+&nbsp;&nbsp;}<br>
+}<br><br>
 <span class="code-comment">// return type: endless ♥</span>
+        </div>
+      </div>
     </div>
-  </div>
-</div>
 
-<!-- ==================== PAGE 5 ==================== -->
-<div class="page" id="page5">
-  <div class="p5-ring">
-    <span class="p5-pi-inner">π</span>
-  </div>
-  <h1 class="p5-title">Kya tum banogi meri</h1>
-  <span class="p5-name">♥ Girlfriend ♥</span>
-  <p class="p5-para">
-    π ke digits ki tarah, mujhe nahi pata ki yeh safar kahan tak jaayega — <br>
-    par main chahta hoon ki tum har kadam pe mere saath raho.
-    <br><br>
-    <em>"Tum meri life ka woh digit ho jiske bina mera π adhura hai."</em>
-  </p>
-  <div class="p5-cta">
-    <button class="btn-yes" onclick="handleYes()">Haan, Main Tum Hoon 💕</button>
-    <button class="btn-maybe" onclick="moveMaybe(this)">// abhi soch rahi hoon...</button>
+    <!-- PAGE 5 -->
+    <div class="page" id="page5">
+      <div class="p5-ring"><span class="p5-pi-inner">π</span></div>
+      <h1 class="p5-title">Kya tum banogi meri</h1>
+      <span class="p5-name">♥ Girlfriend ♥</span>
+      <p class="p5-para">
+        π ke digits ki tarah, mujhe nahi pata ki yeh safar kahan tak jaayega —<br>
+        par main chahta hoon ki tum har kadam pe mere saath raho.<br><br>
+        <em>"Tum meri life ka woh digit ho jiske bina mera π adhura hai."</em>
+      </p>
+      <div class="p5-cta">
+        <button class="btn-yes" onclick="handleYes()">Haan, Main Tum Hoon 💕</button>
+        <button class="btn-maybe" id="maybeBtn" onclick="moveMaybe(this)">// abhi soch rahi hoon...</button>
+      </div>
+    </div>
+
+    <!-- PAGE 6 - PI HEART -->
+    <div class="page" id="page6">
+      <p class="p6-title">π ke digits se bana tera dil</p>
+      <p class="p6-subtitle">// har digit ek ehsaas hai · alag rang · alag pyaar</p>
+      <canvas id="piHeartCanvas"></canvas>
+    </div>
+
   </div>
 </div>
 
 <!-- YES OVERLAY -->
 <div id="yesOverlay">
   <div class="yes-pi">π♥</div>
-  <div class="yes-msg">
-    Yeh zindagi ab<br>
-    <span style="color:var(--rose)">tumse shuru hoti hai</span>
-  </div>
+  <div class="yes-msg">Yeh zindagi ab<br><span style="color:var(--rose)">tumse shuru hoti hai</span></div>
   <div class="yes-code">// love.commit("forever") ✓</div>
 </div>
 
-<!-- PROGRESS DOTS -->
 <div id="dots">
   <button class="dot active" onclick="goTo(0)"></button>
   <button class="dot" onclick="goTo(1)"></button>
   <button class="dot" onclick="goTo(2)"></button>
   <button class="dot" onclick="goTo(3)"></button>
   <button class="dot" onclick="goTo(4)"></button>
+  <button class="dot" onclick="goTo(5)"></button>
 </div>
-
-<!-- NAV -->
 <div id="nav">
   <button class="nav-btn" onclick="prevPage()">←</button>
   <button class="nav-btn" onclick="nextPage()">→</button>
 </div>
 
 <script>
-// ============ STATE ============
+// ============ SCROLL STATE ============
 let current = 0;
-const total = 5;
-const pages = document.querySelectorAll('.page');
+const total = 6;
 const dots = document.querySelectorAll('.dot');
+const scrollInner = document.getElementById('scroll-inner');
+let isAnimating = false;
 
-// ============ NAVIGATION ============
 function goTo(n) {
-  if(n < 0 || n >= total) return;
-  pages[current].classList.remove('active');
-  pages[current].classList.add('exit');
-  setTimeout(() => pages[current === n ? n : current].classList.remove('exit'), 800);
+  if(n < 0 || n >= total || isAnimating) return;
+  isAnimating = true;
   dots[current].classList.remove('active');
   current = n;
-  pages[current].classList.add('active');
+  scrollInner.style.transform = `translateY(-${current * 100}vh)`;
   dots[current].classList.add('active');
   spawnHearts(3);
+  if(current === 5) initPiHeart();
+  setTimeout(() => isAnimating = false, 950);
 }
 function nextPage() { if(current < total-1) goTo(current+1); }
 function prevPage() { if(current > 0) goTo(current-1); }
 
-// Keyboard
 document.addEventListener('keydown', e => {
-  if(e.key === 'ArrowRight' || e.key === 'ArrowDown') nextPage();
-  if(e.key === 'ArrowLeft' || e.key === 'ArrowUp') prevPage();
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') nextPage();
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp') prevPage();
 });
-
-// Touch / Swipe
-let touchStartX = 0;
-document.addEventListener('touchstart', e => touchStartX = e.touches[0].clientX);
+let touchStartX=0, touchStartY=0;
+document.addEventListener('touchstart', e => { touchStartX=e.touches[0].clientX; touchStartY=e.touches[0].clientY; });
 document.addEventListener('touchend', e => {
-  const dx = e.changedTouches[0].clientX - touchStartX;
-  if(Math.abs(dx) > 50) { dx < 0 ? nextPage() : prevPage(); }
+  const dx=e.changedTouches[0].clientX-touchStartX;
+  const dy=e.changedTouches[0].clientY-touchStartY;
+  if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>50){ dy<0?nextPage():prevPage(); }
+  else if(Math.abs(dx)>50){ dx<0?nextPage():prevPage(); }
 });
 
-// ============ YES BUTTON ============
+// Wheel scroll with debounce
+let wheelTimeout=null;
+document.addEventListener('wheel', e => {
+  e.preventDefault();
+  if(wheelTimeout) return;
+  wheelTimeout = setTimeout(()=>wheelTimeout=null, 900);
+  if(e.deltaY>30) nextPage();
+  else if(e.deltaY<-30) prevPage();
+}, {passive:false});
+
+// ============ YES ============
 function handleYes() {
   launchConfetti();
-  setTimeout(() => {
-    document.getElementById('yesOverlay').classList.add('show');
-    spawnHearts(20);
-  }, 400);
+  setTimeout(() => { document.getElementById('yesOverlay').classList.add('show'); spawnHearts(20); }, 400);
 }
+let maybeCount = 0;
 function moveMaybe(btn) {
-  const x = Math.random() * (window.innerWidth - 200);
-  const y = Math.random() * (window.innerHeight - 60);
-  btn.style.position = 'fixed';
-  btn.style.left = x + 'px';
-  btn.style.top = y + 'px';
-  btn.style.zIndex = 500;
+  maybeCount++;
+  const x = Math.random()*(window.innerWidth-200);
+  const y = Math.random()*(window.innerHeight-60);
+  btn.style.position='fixed'; btn.style.left=x+'px'; btn.style.top=y+'px'; btn.style.zIndex=500;
+  const msgs = ['// nahi matlab haan hi hai...','// sochne wali kya baat?','// dil toh maanta hai...','// ctrl+Z nahi hoga!'];
+  btn.textContent = msgs[Math.min(maybeCount-1, msgs.length-1)];
 }
 
 // ============ CONFETTI ============
 function launchConfetti() {
-  const colors = ['#e8637a','#d4a853','#7c5cbf','#4ecdc4','#fff','#f0c878'];
-  for(let i = 0; i < 80; i++) {
-    setTimeout(() => {
-      const el = document.createElement('div');
-      el.className = 'confetti-piece';
-      el.style.cssText = `
-        left:${Math.random()*100}vw;
-        top:-10px;
-        background:${colors[Math.floor(Math.random()*colors.length)]};
-        width:${6+Math.random()*8}px;
-        height:${6+Math.random()*8}px;
-        border-radius:${Math.random()>0.5?'50%':'2px'};
-        animation-duration:${2+Math.random()*3}s;
-        animation-delay:${Math.random()*0.5}s;
-      `;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 4000);
-    }, i * 30);
+  const colors=['#e8637a','#d4a853','#7c5cbf','#4ecdc4','#fff','#f0c878'];
+  for(let i=0;i<80;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div'); el.className='confetti-piece';
+      el.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>0.5?'50%':'2px'};animation-duration:${2+Math.random()*3}s;animation-delay:${Math.random()*0.5}s;`;
+      document.body.appendChild(el); setTimeout(()=>el.remove(),4000);
+    }, i*30);
   }
 }
-
-// ============ FLOATING HEARTS ============
 function spawnHearts(n) {
-  const emojis = ['💕','♥','💗','💖','💝','✨'];
-  for(let i = 0; i < n; i++) {
-    setTimeout(() => {
-      const el = document.createElement('div');
-      el.className = 'heart-float';
-      el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
-      el.style.cssText = `
-        left:${10+Math.random()*80}vw;
-        bottom:${5+Math.random()*20}vh;
-        font-size:${16+Math.random()*20}px;
-        animation-duration:${3+Math.random()*2}s;
-      `;
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 5000);
-    }, i * 150);
+  const emojis=['💕','♥','💗','💖','💝','✨'];
+  for(let i=0;i<n;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div'); el.className='heart-float';
+      el.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      el.style.cssText=`left:${10+Math.random()*80}vw;bottom:${5+Math.random()*20}vh;font-size:${16+Math.random()*20}px;animation-duration:${3+Math.random()*2}s;`;
+      document.body.appendChild(el); setTimeout(()=>el.remove(),5000);
+    }, i*150);
   }
 }
 
-// ============ CUSTOM CURSOR ============
-const cur = document.getElementById('cursor');
-const trail = document.getElementById('cursor-trail');
-let tx = 0, ty = 0;
-document.addEventListener('mousemove', e => {
-  cur.style.left = e.clientX + 'px';
-  cur.style.top  = e.clientY + 'px';
-  setTimeout(() => {
-    trail.style.left = e.clientX + 'px';
-    trail.style.top  = e.clientY + 'px';
-  }, 80);
+// ============ CURSOR ============
+const cur=document.getElementById('cursor'), trail=document.getElementById('cursor-trail');
+document.addEventListener('mousemove', e=>{
+  cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+  setTimeout(()=>{ trail.style.left=e.clientX+'px'; trail.style.top=e.clientY+'px'; },80);
 });
 
-// ============ CANVAS BACKGROUND ============
-const canvas = document.getElementById('bgCanvas');
-const ctx = canvas.getContext('2d');
-let W, H, stars = [], piDigits = [];
-
-const PI_STR = '31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819';
-
-function resize() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-  stars = Array.from({length: 120}, () => ({
-    x: Math.random()*W, y: Math.random()*H,
-    r: 0.5 + Math.random()*2,
-    a: Math.random(),
-    speed: 0.003 + Math.random()*0.008,
-    twinkle: Math.random()*Math.PI*2
-  }));
-  piDigits = Array.from({length: 28}, (_, i) => ({
-    char: PI_STR[i % PI_STR.length],
-    x: Math.random()*W, y: Math.random()*H,
-    vy: -0.12 - Math.random()*0.2,
-    a: 0.04 + Math.random()*0.08,
-    size: 12 + Math.random()*20,
-  }));
+// ============ BG CANVAS ============
+const canvas=document.getElementById('bgCanvas');
+const ctx=canvas.getContext('2d');
+let W,H,stars=[],piDigits=[];
+const PI_STR='31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819';
+function resize(){
+  W=canvas.width=window.innerWidth; H=canvas.height=window.innerHeight;
+  stars=Array.from({length:120},()=>({x:Math.random()*W,y:Math.random()*H,r:0.5+Math.random()*2,a:Math.random(),speed:0.003+Math.random()*0.008,twinkle:Math.random()*Math.PI*2}));
+  piDigits=Array.from({length:28},(_,i)=>({char:PI_STR[i%PI_STR.length],x:Math.random()*W,y:Math.random()*H,vy:-0.12-Math.random()*0.2,a:0.04+Math.random()*0.08,size:12+Math.random()*20}));
 }
-resize();
-window.addEventListener('resize', resize);
-
-function drawBg(t) {
+resize(); window.addEventListener('resize',resize);
+function drawBg(){
   ctx.clearRect(0,0,W,H);
-
-  // Deep background gradient
-  const bg = ctx.createRadialGradient(W*0.4, H*0.3, 0, W*0.5, H*0.5, W*0.8);
-  bg.addColorStop(0, '#0f0720');
-  bg.addColorStop(0.5, '#08051a');
-  bg.addColorStop(1, '#030210');
-  ctx.fillStyle = bg;
-  ctx.fillRect(0,0,W,H);
-
-  // Nebula blobs
-  [[0.3,0.25,'rgba(124,92,191,0.06)'],[0.7,0.6,'rgba(232,99,122,0.05)'],[0.15,0.75,'rgba(78,205,196,0.04)']].forEach(([bx,by,c]) => {
-    const g2 = ctx.createRadialGradient(bx*W,by*H,0,bx*W,by*H,W*0.35);
+  const bg=ctx.createRadialGradient(W*0.4,H*0.3,0,W*0.5,H*0.5,W*0.8);
+  bg.addColorStop(0,'#0f0720'); bg.addColorStop(0.5,'#08051a'); bg.addColorStop(1,'#030210');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  [[0.3,0.25,'rgba(124,92,191,0.06)'],[0.7,0.6,'rgba(232,99,122,0.05)'],[0.15,0.75,'rgba(78,205,196,0.04)']].forEach(([bx,by,c])=>{
+    const g2=ctx.createRadialGradient(bx*W,by*H,0,bx*W,by*H,W*0.35);
     g2.addColorStop(0,c); g2.addColorStop(1,'transparent');
-    ctx.fillStyle = g2; ctx.beginPath();
-    ctx.arc(bx*W,by*H,W*0.35,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(bx*W,by*H,W*0.35,0,Math.PI*2); ctx.fill();
   });
-
-  // Stars
-  stars.forEach(s => {
-    s.twinkle += s.speed;
-    const alpha = s.a * (0.5 + 0.5 * Math.sin(s.twinkle));
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
-    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+  stars.forEach(s=>{
+    s.twinkle+=s.speed;
+    ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${s.a*(0.5+0.5*Math.sin(s.twinkle))})`;
     ctx.fill();
   });
-
-  // Floating pi digits
-  ctx.font = '';
-  piDigits.forEach(d => {
-    d.y += d.vy;
-    if(d.y < -40) { d.y = H + 20; d.x = Math.random()*W; }
-    ctx.font = `300 ${d.size}px 'Fira Code', monospace`;
-    ctx.fillStyle = `rgba(212,168,83,${d.a})`;
-    ctx.fillText(d.char, d.x, d.y);
+  piDigits.forEach(d=>{
+    d.y+=d.vy; if(d.y<-40){d.y=H+20;d.x=Math.random()*W;}
+    ctx.font=`300 ${d.size}px 'Fira Code',monospace`;
+    ctx.fillStyle=`rgba(212,168,83,${d.a})`;
+    ctx.fillText(d.char,d.x,d.y);
   });
 }
+function bgLoop(){ drawBg(); requestAnimationFrame(bgLoop); }
+bgLoop();
+setTimeout(()=>spawnHearts(5),1200);
 
-let animT = 0;
-function loop() {
-  animT += 0.01;
-  drawBg(animT);
-  requestAnimationFrame(loop);
+// ============ PI HEART ANIMATION ============
+const PI_DIGITS_FULL = '314159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196443';
+const DIGIT_COLORS = {
+  '0':'#e8637a','1':'#d4a853','2':'#7c5cbf','3':'#4ecdc4',
+  '4':'#f0c878','5':'#a47fd4','6':'#ff8fab','7':'#06d6a0',
+  '8':'#ffd166','9':'#ef476f','.'  :'#ffffff'
+};
+
+let piHeartInitialized = false;
+let heartPoints = [];
+let heartAnimFrame = null;
+let heartProgress = 0;
+
+function initPiHeart() {
+  if(piHeartInitialized) return;
+  piHeartInitialized = true;
+
+  const hCanvas = document.getElementById('piHeartCanvas');
+  const size = Math.min(window.innerWidth * 0.85, window.innerHeight * 0.65, 520);
+  hCanvas.width = size;
+  hCanvas.height = size * 0.88;
+  const hCtx = hCanvas.getContext('2d');
+  const W = hCanvas.width, H = hCanvas.height;
+  const cx = W/2, cy = H/2 + H*0.04;
+  const scale = W * 0.038;
+
+  // Generate heart points using parametric equation
+  const totalPoints = PI_DIGITS_FULL.length;
+  heartPoints = [];
+  for(let i=0; i<totalPoints; i++) {
+    const t = (i / totalPoints) * 2 * Math.PI;
+    const x = cx + scale * 16 * Math.pow(Math.sin(t), 3);
+    const y = cy - scale * (13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
+    heartPoints.push({x, y, digit: PI_DIGITS_FULL[i]});
+  }
+
+  let frame = 0;
+  const drawnCount = { val: 0 };
+  const totalFrames = 180; // animate over ~3s at 60fps
+  const pointsPerFrame = Math.ceil(totalPoints / totalFrames);
+
+  function drawHeart() {
+    hCtx.clearRect(0,0,W,H);
+
+    const newEnd = Math.min(drawnCount.val + pointsPerFrame, totalPoints);
+
+    // Draw all dots so far
+    for(let i=0; i<newEnd; i++) {
+      const p = heartPoints[i];
+      const d = p.digit;
+      const color = DIGIT_COLORS[d] || '#ffffff';
+
+      // Draw dot
+      hCtx.beginPath();
+      hCtx.arc(p.x, p.y, 2.8, 0, Math.PI*2);
+      hCtx.fillStyle = color;
+      hCtx.fill();
+
+      // Draw connecting line to NEXT point (dotted, different color)
+      if(i < newEnd-1) {
+        const np = heartPoints[i+1];
+        const nextColor = DIGIT_COLORS[np.digit] || '#ffffff';
+        hCtx.beginPath();
+        hCtx.setLineDash([2, 4]);
+        hCtx.moveTo(p.x, p.y);
+        hCtx.lineTo(np.x, np.y);
+        // Blend two colors
+        const grad = hCtx.createLinearGradient(p.x, p.y, np.x, np.y);
+        grad.addColorStop(0, color + 'aa');
+        grad.addColorStop(1, nextColor + 'aa');
+        hCtx.strokeStyle = grad;
+        hCtx.lineWidth = 0.8;
+        hCtx.stroke();
+        hCtx.setLineDash([]);
+      }
+    }
+
+    // Close the heart (last to first) once complete
+    if(newEnd === totalPoints) {
+      const last = heartPoints[totalPoints-1];
+      const first = heartPoints[0];
+      hCtx.beginPath();
+      hCtx.setLineDash([2,4]);
+      hCtx.moveTo(last.x, last.y);
+      hCtx.lineTo(first.x, first.y);
+      const grad2 = hCtx.createLinearGradient(last.x,last.y,first.x,first.y);
+      grad2.addColorStop(0, (DIGIT_COLORS[last.digit]||'#fff')+'aa');
+      grad2.addColorStop(1, (DIGIT_COLORS[first.digit]||'#fff')+'aa');
+      hCtx.strokeStyle = grad2;
+      hCtx.lineWidth = 0.8;
+      hCtx.stroke();
+      hCtx.setLineDash([]);
+    }
+
+    // Draw digit labels for current batch (every 15th point)
+    for(let i=0; i<newEnd; i+=15) {
+      const p = heartPoints[i];
+      const d = p.digit;
+      const color = DIGIT_COLORS[d] || '#ffffff';
+      hCtx.font = `bold 8px 'Fira Code',monospace`;
+      hCtx.fillStyle = color;
+      hCtx.textAlign = 'center';
+      hCtx.fillText(d, p.x, p.y - 5);
+    }
+
+    // Draw animated "tip" — glowing dot at current position
+    if(newEnd < totalPoints) {
+      const tip = heartPoints[newEnd-1];
+      hCtx.beginPath();
+      hCtx.arc(tip.x, tip.y, 6, 0, Math.PI*2);
+      hCtx.fillStyle = 'rgba(255,255,255,0.3)';
+      hCtx.fill();
+      hCtx.beginPath();
+      hCtx.arc(tip.x, tip.y, 3.5, 0, Math.PI*2);
+      hCtx.fillStyle = '#ffffff';
+      hCtx.fill();
+    }
+
+    drawnCount.val = newEnd;
+
+    // π label in center
+    hCtx.font = `bold ${Math.floor(W*0.07)}px 'Playfair Display',serif`;
+    hCtx.textAlign = 'center';
+    hCtx.fillStyle = 'rgba(232,99,122,0.25)';
+    hCtx.fillText('π', cx, cy + W*0.03);
+
+    // Legend
+    const legendY = H - 18;
+    const legendItems = [['0-3','#e8637a'],['4-5','#d4a853'],['6-7','#7c5cbf'],['8-9','#4ecdc4']];
+    let lx = cx - 110;
+    hCtx.font = '9px Fira Code,monospace';
+    legendItems.forEach(([label, color]) => {
+      hCtx.beginPath(); hCtx.arc(lx, legendY, 4, 0, Math.PI*2);
+      hCtx.fillStyle = color; hCtx.fill();
+      hCtx.fillStyle = 'rgba(255,255,255,0.5)';
+      hCtx.textAlign = 'left';
+      hCtx.fillText(label, lx+8, legendY+3);
+      lx += 60;
+    });
+
+    if(newEnd < totalPoints) {
+      heartAnimFrame = requestAnimationFrame(drawHeart);
+    } else {
+      // Pulse animation after complete
+      let pulse = 0;
+      function pulseDraw() {
+        pulse += 0.04;
+        hCtx.clearRect(0,0,W,H);
+        const alpha = 0.15 + 0.08*Math.sin(pulse);
+
+        // Redraw all
+        for(let i=0; i<totalPoints; i++) {
+          const p=heartPoints[i]; const d=p.digit;
+          const color=DIGIT_COLORS[d]||'#ffffff';
+          hCtx.beginPath(); hCtx.arc(p.x,p.y,2.8,0,Math.PI*2);
+          hCtx.fillStyle=color; hCtx.fill();
+          if(i<totalPoints-1){
+            const np=heartPoints[i+1]; const nc=DIGIT_COLORS[np.digit]||'#ffffff';
+            hCtx.beginPath(); hCtx.setLineDash([2,4]);
+            hCtx.moveTo(p.x,p.y); hCtx.lineTo(np.x,np.y);
+            const g=hCtx.createLinearGradient(p.x,p.y,np.x,np.y);
+            g.addColorStop(0,color+'99'); g.addColorStop(1,nc+'99');
+            hCtx.strokeStyle=g; hCtx.lineWidth=0.8; hCtx.stroke(); hCtx.setLineDash([]);
+          }
+        }
+        // Close
+        const last=heartPoints[totalPoints-1],first=heartPoints[0];
+        hCtx.beginPath();hCtx.setLineDash([2,4]);hCtx.moveTo(last.x,last.y);hCtx.lineTo(first.x,first.y);
+        const g2=hCtx.createLinearGradient(last.x,last.y,first.x,first.y);
+        g2.addColorStop(0,(DIGIT_COLORS[last.digit]||'#fff')+'99');g2.addColorStop(1,(DIGIT_COLORS[first.digit]||'#fff')+'99');
+        hCtx.strokeStyle=g2;hCtx.lineWidth=0.8;hCtx.stroke();hCtx.setLineDash([]);
+
+        // Labels
+        for(let i=0;i<totalPoints;i+=15){
+          const p=heartPoints[i],d=p.digit,c=DIGIT_COLORS[d]||'#fff';
+          hCtx.font=`bold 8px 'Fira Code',monospace`;hCtx.fillStyle=c;hCtx.textAlign='center';hCtx.fillText(d,p.x,p.y-5);
+        }
+        // Pi center
+        hCtx.font=`bold ${Math.floor(W*0.07)}px 'Playfair Display',serif`;
+        hCtx.textAlign='center';hCtx.fillStyle=`rgba(232,99,122,${alpha+0.1})`;hCtx.fillText('π',cx,cy+W*0.03);
+
+        // Legend
+        let lx2=cx-110;
+        legendItems.forEach(([label,color])=>{
+          hCtx.beginPath();hCtx.arc(lx2,legendY,4,0,Math.PI*2);hCtx.fillStyle=color;hCtx.fill();
+          hCtx.fillStyle='rgba(255,255,255,0.5)';hCtx.font='9px Fira Code,monospace';hCtx.textAlign='left';
+          hCtx.fillText(label,lx2+8,legendY+3);lx2+=60;
+        });
+
+        heartAnimFrame=requestAnimationFrame(pulseDraw);
+      }
+      pulseDraw();
+    }
+  }
+
+  drawHeart();
 }
-loop();
-
-// Spawn a few hearts on load
-setTimeout(() => spawnHearts(5), 1200);
 </script>
 </body>
 </html>
